@@ -1,0 +1,20 @@
+Project key,Project name,Project type,Work item key,Work type,Summary,Priority,Description,Labels,Labels,Labels
+ACME,Acme Spend,software,ACME-201,Bug,Filter shows no expenses although there are some,Medium,"*Reported by:* Claire Vasseur, Atelier Brume
+
+h3. Description
+
+I was going through our expenses and wanted to see only the rejected ones. The list went empty and said ""No expenses found."" I know we have rejected expenses. When I reload the page and choose the same filter, they are there.
+
+h3. Steps to reproduce
+
+# Sign in as Claire Vasseur and open Expenses.
+# Go to page 5.
+# Set Status to ""rejected"".
+
+h3. Expected
+
+The rejected expenses are listed.
+
+h3. Actual
+
+""No expenses found."" The line below the table says ""Page 5 of 1"".",web,,

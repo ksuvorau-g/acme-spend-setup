@@ -1,0 +1,152 @@
+Project key,Project name,Project type,Work item key,Work type,Summary,Priority,Description,Labels,Labels,Labels
+ACME,Acme Spend,software,ACME-202,Story,Employees can withdraw a pending expense,Medium,"*Reported by:* Product
+
+h3. Description
+
+As an employee, I want to withdraw an expense that nobody has decided on yet, so that I can correct a mistake without asking my manager to reject it.
+
+h3. Acceptance criteria
+
+* The person who submitted a pending expense can withdraw it from the expense list.
+* Nobody else can withdraw it, managers included.
+* An approved or rejected expense cannot be withdrawn.
+* A withdrawn expense stays in the list with the status ""withdrawn"" and can be found with the status filter.
+* Managers no longer see it under Approvals.
+* If the expense was created from a card payment, that payment can be used for a new expense.",api,web,
+ACME,Acme Spend,software,ACME-203,Bug,Reimbursements are always refused for Nordlys Conseil,High,"*Reported by:* Support, for Nordlys Conseil
+
+h3. Description
+
+Mathis Roche from Nordlys Conseil cannot create reimbursements any more. Whatever he selects, he is told that the total is above the maximum. According to their contract the maximum is €500 for one reimbursement. Other customers have not reported this.
+
+h3. Steps to reproduce
+
+# Sign in as Mathis Roche and open Reimbursements.
+# Select one expense of about €50.
+# Create the reimbursement.
+
+h3. Expected
+
+The reimbursement is created and waits for confirmation.
+
+h3. Actual
+
+""The total is above the maximum for one reimbursement.""",banking,,
+ACME,Acme Spend,software,ACME-204,Task,Move the reports module to TypeScript,Low,"*Reported by:* Platform team
+
+h3. Description
+
+{{apps/api/src/reports}} is one of the last JavaScript modules in the API. The compiler does not check it, and changes there regularly need a second look. Move it to TypeScript.
+
+h3. Acceptance criteria
+
+* No JavaScript files are left in {{apps/api/src/reports}}.
+* The types are real, without {{any}} or disabled checks.
+* The API responses and the CSV file stay exactly the same.",api,,
+ACME,Acme Spend,software,ACME-205,Bug,Card declined although the limit is not reached,High,"*Reported by:* Support, for Atelier Brume
+
+h3. Description
+
+Zoe Marchand's card (ending 3476) is declined for every payment. Her monthly limit is €400. We added up her approved payments for December 2026 and got €195.69, so there should be more than €200 left.
+
+h3. Steps to reproduce
+
+# Send a payment of €10.00 to her card, dated 28 December 2026:
+{{node scripts/card-payment.mjs 8 1000 EUR 2026-12-28T10:00:00Z}}
+
+h3. Expected
+
+The payment is approved.
+
+h3. Actual
+
+The payment is declined with the reason {{limit_exceeded}}.",banking,,
+ACME,Acme Spend,software,ACME-206,Story,Monthly budgets by category,Medium,"*Reported by:* Product
+
+h3. Description
+
+As a manager, I want to set a monthly budget for each expense category, so that I notice early when we spend too much.
+
+h3. Acceptance criteria
+
+* Managers and admins can set, change and remove a monthly budget for a category. It applies to every month and is in the company currency.
+* Reports show budget, spending and what is left for each category in the current month.
+* A category above its budget is clearly marked.
+* Only approved expenses count. The date of the expense decides the month.
+* A budget does not block new expenses.
+* Employees cannot see or change budgets.
+* We want to switch this on for one company at a time.",api,web,database
+ACME,Acme Spend,software,ACME-207,Task,Use one implementation for paging in the API,Low,"*Reported by:* Platform team
+
+h3. Description
+
+Several list endpoints repeat the same code: count the rows, apply limit and offset, build the response. The copies have started to drift in small ways. Bring them together so that a new list endpoint does not need another copy.
+
+h3. Acceptance criteria
+
+* Expenses, transactions and the audit log use the shared code.
+* Request parameters and responses do not change.
+* The existing tests pass without changes.",api,,
+ACME,Acme Spend,software,ACME-208,Bug,CSV export does not match the report,High,"*Reported by:* Claire Vasseur, Atelier Brume
+
+h3. Description
+
+Our accountant added up the amounts in the CSV export and got a different total from the one on the Reports page. The period is the same.
+
+h3. Steps to reproduce
+
+# Sign in as Claire Vasseur and open Reports.
+# Set the period from 1 July 2026 to 28 December 2026.
+# Add up the amounts by category on the page: €10,621.70.
+# Export the CSV and add up the column ""Amount (EUR)"": 10,129.29.
+
+h3. Expected
+
+Both totals are the same.
+
+h3. Actual
+
+The totals differ by €492.41.",reports,,
+ACME,Acme Spend,software,ACME-209,Task,Move the card tests from Cypress to Playwright,Low,"*Reported by:* Platform team
+
+h3. Description
+
+We are moving our browser tests to Playwright. The next file is {{e2e/cypress/e2e/cards.cy.ts}}.
+
+h3. Acceptance criteria
+
+* The same behaviour is covered in Playwright.
+* The Cypress file is removed. The other Cypress tests still work.
+* The tests can run several times against the same database.
+* The new tests run in CI.",tests,,
+ACME,Acme Spend,software,ACME-210,Story,Filters for the audit log,Medium,"*Reported by:* Compliance
+
+h3. Description
+
+As an admin, I want to filter the audit log, so that I can answer an auditor's question without paging through everything.
+
+h3. Acceptance criteria
+
+* The log can be filtered by person, by action and by period. Filters can be combined.
+* ""Card processor"" can be chosen as a person.
+* The number of entries and the pages match the filter.
+* The log is still visible to admins only and shows only their own company.",banking,web,
+ACME,Acme Spend,software,ACME-211,Task,Extract reports into a service,Medium,"*Reported by:* Platform team
+
+h3. Description
+
+After currency conversion, reports are the next part we want to take out of the monolith. Large exports should not slow down the API any more.
+
+h3. Acceptance criteria
+
+* Reports run in their own service under {{services/}}.
+* For now, the service reads from the existing database.
+* We can move companies to the service one at a time and move them back without a release.
+* The web application does not notice the difference. Access rules stay the same.
+* {{docker compose up --build}} starts the new service together with everything else.
+* The decision is written down in the same way as the earlier ones.",api,services,
+ACME,Acme Spend,software,ACME-212,Story,Approving expenses takes too long,High,"*Reported by:* Product
+
+h3. Description
+
+Several managers have told us that approving expenses takes them too much time. We should improve this.",,,
